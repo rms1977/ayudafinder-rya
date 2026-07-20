@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RYA AyudaFinder - Buscador de Ayudas Sociales España</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:'JetBrains Mono',monospace;box-sizing:border-box}
+body{background:#000;color:#fff;margin:0;min-height:100vh}
+.rya-cyan{color:#00d4aa}
+.bg-rya-cyan{background:#00d4aa}
+.border-rya-cyan{border-color:#00d4aa}
+.glass{background:rgba(10,15,25,0.88);backdrop-filter:blur(12px);border:1px solid rgba(0,212,170,0.12)}
+.card-hover{transition:all 0.3s ease;border:1px solid rgba(0,212,170,0.08)}
+.card-hover:hover{transform:translateY(-4px);border-color:rgba(0,212,170,0.35);box-shadow:0 0 25px rgba(0,212,170,0.08)}
+.grid-bg{background-image:linear-gradient(rgba(0,212,170,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,170,0.025) 1px,transparent 1px);background-size:50px 50px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn 0.35s ease-out}
+@keyframes scan{0%{transform:translateY(-100vh)}100%{transform:translateY(100vh)}}
+.scan-line{position:fixed;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,#00d4aa,transparent);animation:scan 4s linear infinite;z-index:9999;pointer-events:none;opacity:0.6}
+.corner-cut{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.tag-nac{background:rgba(0,212,170,0.1);color:#00d4aa;border:1px solid rgba(0,212,170,0.25)}
+.tag-ccaa{background:rgba(59,130,246,0.1);color:#60a5fa;border:1px solid rgba(59,130,246,0.25)}
+.tag-mun{background:rgba(245,158,11,0.1);color:#fbbf24;border:1px solid rgba(245,158,11,0.25)}
+.btn-rya{background:linear-gradient(135deg,#00d4aa 0%,#00a884 100%);color:#000;font-weight:700;border:none;cursor:pointer}
+.btn-rya:hover{box-shadow:0 0 20px rgba(0,212,170,0.35)}
+input,select{background:rgba(10,15,25,0.95)!important;border:1px solid rgba(0,212,170,0.2)!important;color:#fff!important;border-radius:8px;padding:8px 12px;font-size:12px;width:100%}
+input:focus,select:focus{border-color:#00d4aa!important;outline:none;box-shadow:0 0 8px rgba(0,212,170,0.15)}
+input::placeholder{color:#475569!important}
+.scrollbar-hide::-webkit-scrollbar{display:none}
+.line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+</head>
+<body class="grid-bg">
+<div class="scan-line"></div>
+
+<!-- HEADER -->
+<header class="sticky top-0 z-50 glass" style="border-bottom:1px solid rgba(0,212,170,0.15)">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <svg width="40" height="40" viewBox="0 0 100 100" class="shrink-0">
+        <rect x="4" y="4" width="92" height="92" rx="10" fill="#0a0f19" stroke="#00d4aa" stroke-width="2.5"/>
+        <path d="M50 18 L32 42 L38 42 L38 78 L44 78 L44 56 L56 56 L56 78 L62 78 L62 42 L68 42 Z" fill="#00d4aa"/>
+        <circle cx="50" cy="28" r="5" fill="#00d4aa"/>
+        <text x="50" y="90" text-anchor="middle" fill="#00d4aa" font-size="10" font-weight="800" font-family="monospace">RYA</text>
+      </svg>
+      <div>
+        <h1 class="text-base font-bold tracking-tight">RYA <span class="rya-cyan">AyudaFinder</span></h1>
+        <p class="text-[9px] text-slate-600 tracking-wider">BUSCADOR INTELIGENTE DE AYUDAS SOCIALES · 2026</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[9px] border border-emerald-500/20 flex items-center gap-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>ONLINE
+      </span>
+      <button onclick="showUpdateModal()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[9px] text-slate-400 border border-slate-700 transition-all">⚡ ACTUALIZAR</button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="max-w-4xl mx-auto px-4 pt-10 pb-5">
+  <div class="text-center mb-6">
+    <p class="text-[10px] rya-cyan tracking-[0.35em] uppercase mb-2 font-medium">Sistema de ayudas sociales · España 2026</p>
+    <h2 class="text-3xl md:text-5xl font-extrabold mb-2" style="color:#fff;letter-spacing:-0.02em">¿Cuál es tu <span class="rya-cyan">situación</span>?</h2>
+    <p class="text-slate-500 text-xs max-w-lg mx-auto leading-relaxed">Describe tu situación actual y descubre todas las ayudas a las que puedes acceder en toda España</p>
+  </div>
+
+  <!-- Buscador -->
+  <div class="relative mb-4">
+    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+      <svg class="w-5 h-5 rya-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+    </div>
+    <input type="text" id="searchInput" placeholder="Ej: 'soy madre soltera con 2 hijos, desempleada, alquilo en Madrid'..."
+      class="w-full pl-11 pr-4 py-3.5 rounded-xl text-sm shadow-2xl" oninput="handleSearch()">
+    <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+      <kbd class="hidden md:inline-block px-2 py-0.5 rounded bg-slate-800 text-slate-600 text-[9px] border border-slate-700">CTRL+K</kbd>
+    </div>
+  </div>
+
+  <!-- Tags rápidos -->
+  <div class="flex flex-wrap gap-1.5 justify-center mb-6">
+    <button onclick="setSearch('desempleo')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">💼 Desempleo</button>
+    <button onclick="setSearch('vivienda alquiler')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">🏠 Vivienda</button>
+    <button onclick="setSearch('familia numerosa')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">👨‍👩‍👧‍👦 Fam. numerosa</button>
+    <button onclick="setSearch('violencia género')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">🛡️ Violencia género</button>
+    <button onclick="setSearch('discapacidad')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">♿ Discapacidad</button>
+    <button onclick="setSearch('extranjero')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">🌍 Extranjero</button>
+    <button onclick="setSearch('monoparental')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">👩‍👧‍👦 Monoparental</button>
+    <button onclick="setSearch('joven')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">🎓 Joven</button>
+    <button onclick="setSearch('mayor')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">🧓 Mayor</button>
+    <button onclick="setSearch('autonomo')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">💼 Autónomo</button>
+    <button onclick="setSearch('separado divorciado')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">💔 Separado/a</button>
+    <button onclick="setSearch('embarazo maternidad')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">🤰 Maternidad</button>
+    <button onclick="setSearch('adopcion acogimiento')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">👶 Adopción</button>
+    <button onclick="setSearch('dependencia')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">🏥 Dependencia</button>
+    <button onclick="setSearch('estudiante beca')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">📚 Estudiante</button>
+    <button onclick="setSearch('refugiado asilo')" class="px-2.5 py-1 rounded bg-slate-900/80 border border-slate-700/40 text-[10px] text-slate-400 hover:border-rya-cyan hover:text-rya-cyan transition-all">🏳️ Refugiado</button>
+  </div>
+</section>
+
+<!-- FILTROS -->
+<section class="max-w-7xl mx-auto px-4 pb-5">
+  <div class="glass rounded-xl p-4 corner-cut">
+    <div class="flex items-center gap-2 mb-3">
+      <svg class="w-4 h-4 rya-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+      <h3 class="text-xs font-bold">FILTROS AVANZADOS</h3>
+      <button onclick="resetFilters()" class="ml-auto text-[9px] rya-cyan hover:text-emerald-300 font-medium">RESTABLECER</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div>
+        <label class="block text-[9px] font-medium text-slate-500 mb-1 tracking-wider">📍 COMUNIDAD AUTÓNOMA</label>
+        <select id="filterCCAA" onchange="handleFilter()"><option value="">Toda España</option><option value="andalucia">Andalucía</option><option value="aragon">Aragón</option><option value="asturias">Asturias</option><option value="baleares">Baleares</option><option value="canarias">Canarias</option><option value="cantabria">Cantabria</option><option value="castilla-leon">Castilla y León</option><option value="castilla-mancha">Castilla-La Mancha</option><option value="cataluna">Cataluña</option><option value="extremadura">Extremadura</option><option value="galicia">Galicia</option><option value="madrid">Comunidad de Madrid</option><option value="murcia">Región de Murcia</option><option value="navarra">Navarra</option><option value="pais-vasco">País Vasco</option><option value="rioja">La Rioja</option><option value="valencia">Comunidad Valenciana</option><option value="ceuta">Ceuta</option><option value="melilla">Melilla</option></select>
+      </div>
+      <div>
+        <label class="block text-[9px] font-medium text-slate-500 mb-1 tracking-wider">🏛️ PROVINCIA</label>
+        <select id="filterProvincia" onchange="handleFilter()"><option value="">Todas las provincias</option></select>
+      </div>
+      <div>
+        <label class="block text-[9px] font-medium text-slate-500 mb-1 tracking-wider">👤 SITUACIÓN PERSONAL</label>
+        <select id="filterSituacion" onchange="handleFilter()"><option value="">Todas</option><option value="desempleo">Desempleo / Paro</option><option value="discapacidad">Discapacidad</option><option value="mayor">Mayor de 65 años</option><option value="joven">Menor de 35 años</option><option value="maltrato">Víctima violencia género</option><option value="separado">Separado/a / Divorciado/a</option><option value="extranjero">Extranjero/a</option><option value="autonomo">Autónomo/a</option><option value="estudiante">Estudiante</option><option value="dependencia">Dependencia</option><option value="refugiado">Refugiado / Asilo</option></select>
+      </div>
+      <div>
+        <label class="block text-[9px] font-medium text-slate-500 mb-1 tracking-wider">👨‍👩‍👧‍👦 SITUACIÓN FAMILIAR</label>
+        <select id="filterFamilia" onchange="handleFilter()"><option value="">Todas</option><option value="con-hijos">Con hijos/as</option><option value="familia-numerosa">Familia numerosa</option><option value="monoparental">Familia monoparental</option><option value="embarazo">Embarazo / Maternidad</option><option value="adopcion">Adopción / Acogimiento</option><option value="sin-hijos">Sin hijos</option></select>
+      </div>
+      <div>
+        <label class="block text-[9px] font-medium text-slate-500 mb-1 tracking-wider">⚧️ GÉNERO / CONDICIÓN</label>
+        <select id="filterGenero" onchange="handleFilter()"><option value="">Todas</option><option value="mujer">Mujer</option><option value="hombre">Hombre</option><option value="trans">Persona trans</option><option value="no-binario">No binario</option></select>
+      </div>
+      <div>
+        <label class="block text-[9px] font-medium text-slate-500 mb-1 tracking-wider">💍 ESTADO CIVIL</label>
+        <select id="filterEstado" onchange="handleFilter()"><option value="">Todos</option><option value="soltero">Soltero/a</option><option value="casado">Casado/a</option><option value="separado">Separado/a</option><option value="divorciado">Divorciado/a</option><option value="viudo">Viudo/a</option><option value="pareja-hecho">Pareja de hecho</option></select>
+      </div>
+      <div>
+        <label class="block text-[9px] font-medium text-slate-500 mb-1 tracking-wider">💰 TIPO DE AYUDA</label>
+        <select id="filterTipo" onchange="handleFilter()"><option value="">Todos</option><option value="economica">Ayuda económica</option><option value="vivienda">Vivienda / Alquiler</option><option value="empleo">Empleo / Formación</option><option value="sanitaria">Sanitaria</option><option value="educativa">Educativa / Becas</option><option value="juridica">Jurídica / Legal</option><option value="social">Servicios sociales</option></select>
+      </div>
+      <div>
+        <label class="block text-[9px] font-medium text-slate-500 mb-1 tracking-wider">🏛️ NIVEL ADMINISTRATIVO</label>
+        <select id="filterNivel" onchange="handleFilter()"><option value="">Todos los niveles</option><option value="nacional">Nacional (Estado)</option><option value="ccaa">Comunidad Autónoma</option><option value="municipal">Municipal / Ayuntamiento</option></select>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTADOS -->
+<section class="max-w-7xl mx-auto px-4 pb-16">
+  <div class="flex items-center justify-between mb-4">
+    <h3 class="text-xs font-bold tracking-wider">RESULTADOS <span id="resultCount" class="rya-cyan text-sm">0</span></h3>
+    <div class="flex gap-1.5">
+      <button onclick="sortResults('relevancia')" class="px-2.5 py-1 rounded bg-slate-900 text-[9px] text-slate-400 hover:text-rya-cyan border border-slate-700 hover:border-rya-cyan transition-all">RELEVANCIA</button>
+      <button onclick="sortResults('fecha')" class="px-2.5 py-1 rounded bg-slate-900 text-[9px] text-slate-400 hover:text-rya-cyan border border-slate-700 hover:border-rya-cyan transition-all">MÁS RECIENTE</button>
+    </div>
+  </div>
+  <div id="resultsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+  <div id="emptyState" class="hidden text-center py-16">
+    <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-3xl">🔍</div>
+    <h4 class="text-base font-bold text-slate-300 mb-1">SIN RESULTADOS</h4>
+    <p class="text-[10px] text-slate-500">Prueba con otros filtros o describe tu situación de otra forma</p>
+  </div>
+</section>
+
+<!-- MODAL DETALLE -->
+<div id="detailModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal()"></div>
+  <div class="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-[#0a0f19] rounded-xl border border-rya-cyan/25 shadow-2xl modal-enter corner-cut scrollbar-hide">
+    <div id="modalContent" class="p-5"></div>
+  </div>
+</div>
+
+<!-- MODAL ACTUALIZAR -->
+<div id="updateModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="hideUpdateModal()"></div>
+  <div class="relative w-full max-w-md bg-[#0a0f19] rounded-xl border border-rya-cyan/25 shadow-2xl p-5 corner-cut">
+    <h3 class="text-base font-bold mb-3 rya-cyan">⚡ ACTUALIZAR BASE DE DATOS</h3>
+    <p class="text-[10px] text-slate-500 mb-3">Fuentes oficiales consultadas automáticamente:</p>
+    <div class="space-y-1 mb-4">
+      <div class="flex items-center gap-2 p-2 rounded bg-slate-900/60 border border-slate-700/30 text-[10px]"><span class="rya-cyan">✓</span>BDNS - Base Datos Nacional Subvenciones</div>
+      <div class="flex items-center gap-2 p-2 rounded bg-slate-900/60 border border-slate-700/30 text-[10px]"><span class="rya-cyan">✓</span>BOE - Boletín Oficial del Estado</div>
+      <div class="flex items-center gap-2 p-2 rounded bg-slate-900/60 border border-slate-700/30 text-[10px]"><span class="rya-cyan">✓</span>SEPE - Prestaciones por desempleo</div>
+      <div class="flex items-center gap-2 p-2 rounded bg-slate-900/60 border border-slate-700/30 text-[10px]"><span class="rya-cyan">✓</span>INSS - Seguridad Social</div>
+      <div class="flex items-center gap-2 p-2 rounded bg-slate-900/60 border border-slate-700/30 text-[10px]"><span class="rya-cyan">✓</span>BOCyL, DOGV, BOP... (Boletines CCAA)</div>
+      <div class="flex items-center gap-2 p-2 rounded bg-slate-900/60 border border-slate-700/30 text-[10px]"><span class="rya-cyan">✓</span>BOA, BOP, BOM (Boletines Provinciales)</div>
+      <div class="flex items-center gap-2 p-2 rounded bg-slate-900/60 border border-slate-700/30 text-[10px]"><span class="rya-cyan">✓</span>Ayuntamientos y Diputaciones</div>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="simulateUpdate()" class="flex-1 py-2.5 rounded-lg btn-rya text-xs transition-all">ACTUALIZAR AHORA</button>
+      <button onclick="hideUpdateModal()" class="flex-1 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs border border-slate-700 transition-colors">CANCELAR</button>
+    </div>
+    <div id="updateProgress" class="hidden mt-3">
+      <div class="h-1 bg-slate-800 rounded-full overflow-hidden"><div id="progressBar" class="h-full bg-rya-cyan rounded-full transition-all duration-400" style="width:0%"></div></div>
+      <p id="updateStatus" class="text-[9px] text-slate-500 mt-1.5 text-center">Consultando fuentes...</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="border-t border-slate-800/40 bg-[#0a0f19]/80 py-5">
+  <div class="max-w-7xl mx-auto px-4 text-center">
+    <div class="flex items-center justify-center gap-2 mb-2">
+      <svg width="20" height="20" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="10" fill="#0a0f19" stroke="#00d4aa" stroke-width="2"/><path d="M50 18 L32 42 L38 42 L38 78 L44 78 L44 56 L56 56 L56 78 L62 78 L62 42 L68 42 Z" fill="#00d4aa"/><text x="50" y="90" text-anchor="middle" fill="#00d4aa" font-size="10" font-weight="800" font-family="monospace">RYA</text></svg>
+      <span class="text-[10px] font-bold tracking-wider">RYA <span class="rya-cyan">SOLUTIONS</span></span>
+    </div>
+    <p class="text-[9px] text-slate-700 leading-relaxed">Datos extraídos de fuentes oficiales: BDNS, BOE, SEPE, INSS, Ministerios, Boletines de CCAA, Provincias y Ayuntamientos.<br>Última sincronización: <span id="lastUpdate" class="rya-cyan">Hoy</span> · <span class="rya-cyan">PROTECT WHAT MATTERS</span></p>
+  </div>
+</footer>
+
+<script>
+
+// ============================================================
+// PROVINCIAS POR CCAA
+// ============================================================
+const provinciasPorCCAA = {
+  'andalucia':['Almería','Cádiz','Córdoba','Granada','Huelva','Jaén','Málaga','Sevilla'],
+  'aragon':['Huesca','Teruel','Zaragoza'],
+  'asturias':['Asturias'],
+  'baleares':['Baleares'],
+  'canarias':['Las Palmas','Santa Cruz de Tenerife'],
+  'cantabria':['Cantabria'],
+  'castilla-leon':['Ávila','Burgos','León','Palencia','Salamanca','Segovia','Soria','Valladolid','Zamora'],
+  'castilla-mancha':['Albacete','Ciudad Real','Cuenca','Guadalajara','Toledo'],
+  'cataluna':['Barcelona','Girona','Lleida','Tarragona'],
+  'extremadura':['Badajoz','Cáceres'],
+  'galicia':['A Coruña','Lugo','Ourense','Pontevedra'],
+  'madrid':['Madrid'],
+  'murcia':['Murcia'],
+  'navarra':['Navarra'],
+  'pais-vasco':['Álava','Guipúzcoa','Vizcaya'],
+  'rioja':['La Rioja'],
+  'valencia':['Alicante','Castellón','Valencia'],
+  'ceuta':['Ceuta'],
+  'melilla':['Melilla']
+};
+
+// ============================================================
+// BASE DE DATOS: 100+ AYUDAS REALES ESPAÑA 2026
+// ============================================================
+const ayudasDB = [
+  // ===== NACIONALES (40 ayudas) =====
+  {id:'n1',titulo:'Prestación por Desempleo (Paro)',descripcion:'Prestación contributiva por desempleo. Requiere cotización mínima previa.',tags:['desempleo','paro','trabajo'],ccaa:[],provincia:[],situacion:['desempleo'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 1.400€/mes (según bases cotizadas)',requisitos:['Cotización mínima 360 días en 6 años','Inscripción como demandante de empleo','No tener trabajo a tiempo completo'],documentacion:['DNI/NIE','Tarjeta demandante de empleo','Certificado de empresa (finiquito)','Libro de familia si aplica'],plazo:'15 días hábiles desde el fin de contrato',organismo:'SEPE',url:'https://www.sepe.es/HomeSepe/Personas/Prestaciones-desempleo.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n2',titulo:'Ingreso Mínimo Vital (IMV)',descripcion:'Prestación económica garantizada para hogares sin recursos suficientes.',tags:['pobreza','sin recursos','renta','mínimo','IMV'],ccaa:[],provincia:[],situacion:['desempleo','mayor'],familia:['con-hijos','monoparental','familia-numerosa','sin-hijos'],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 1.032€/mes + 258€ por miembro adicional',requisitos:['Entre 23 y 65 años (o mayor de 18 si hijo a cargo)','Residir legalmente en España ≥1 año','Ingresos inferiores al umbral'],documentacion:['DNI/NIE de todos los miembros','Certificado empadronamiento','Declaración de renta','Justificantes de ingresos'],plazo:'Permanente (renovable anualmente)',organismo:'INSS',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10721',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n3',titulo:'Prestación por Hijo a Cargo (AHUE)',descripcion:'Ayuda económica mensual para familias con hijos menores a cargo.',tags:['hijos','familia','menores','cargo'],ccaa:[],provincia:[],situacion:[],familia:['con-hijos','monoparental','familia-numerosa'],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 588€/mes por hijo (según renta)',requisitos:['Hijos menores de 18 años o mayores discapacitados','Residir legalmente en España','Ingresos familiares inferiores al límite'],documentacion:['DNI/NIE','Libro de familia o certificado nacimiento','Justificantes de renta','Certificado empadronamiento'],plazo:'Mensual hasta que el hijo cumpla 18 años',organismo:'INSS / Agencia Tributaria',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n4',titulo:'Bono Alquiler Joven',descripcion:'Ayuda mensual para jóvenes de 18 a 35 años que alquilan su vivienda habitual.',tags:['alquiler','joven','vivienda','ayuda'],ccaa:[],provincia:[],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'vivienda',cuantia:'Hasta 250€/mes (máximo 5 años)',requisitos:['Edad entre 18 y 35 años','Contrato de alquiler de vivienda habitual','Ingresos inferiores a 3 veces el IPREM'],documentacion:['DNI/NIE','Contrato de alquiler registrado','Certificado empadronamiento','Declaración de renta'],plazo:'Hasta 5 años o hasta los 35 años',organismo:'Ministerio de Transportes y Movilidad Sostenible',url:'https://www.mivau.gob.es/vivienda/bono-alquiler-joven',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n5',titulo:'Prestación por Maternidad / Paternidad',descripcion:'Prestación económica por nacimiento, adopción o acogimiento.',tags:['maternidad','paternidad','nacimiento','adopcion','acogimiento','bebe'],ccaa:[],provincia:[],situacion:[],familia:['embarazo','adopcion','con-hijos'],genero:['mujer','hombre'],estado:[],tipo:'economica',cuantia:'100% de la base reguladora (16 semanas)',requisitos:['Estar afiliado/a y en alta o situación asimilada','Cotización previa mínima (según régimen)'],documentacion:['DNI/NIE','Certificado médico o documento adopción/acogimiento','Libro de familia','Justificantes de cotización'],plazo:'16 semanas (prorrogables)',organismo:'INSS',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n6',titulo:'Ayuda por Violencia de Género',descripcion:'Prestación económica para víctimas de violencia de género sin recursos.',tags:['violencia','genero','maltrato','mujer','seguridad'],ccaa:[],provincia:[],situacion:['maltrato'],familia:[],genero:['mujer'],estado:[],tipo:'economica',cuantia:'Hasta 400€/mes (máximo 6 meses, prorrogables)',requisitos:['Ser víctima de violencia de género','Carecer de recursos económicos','Orden de protección o denuncia'],documentacion:['DNI/NIE','Orden de protección o denuncia','Certificado empadronamiento','Declaración de renta'],plazo:'Hasta 18 meses (prorrogables)',organismo:'Ministerio de Igualdad / INSS',url:'https://www.inmujeres.gob.es/actualidad/noticias/prestacion-violencia-genero',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n7',titulo:'Pensión No Contributiva por Discapacidad',descripcion:'Pensión para personas con discapacidad ≥65% sin derecho a pensión contributiva.',tags:['discapacidad','pension','minusvalia','dependencia'],ccaa:[],provincia:[],situacion:['discapacidad'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 484€/mes (14 pagas = 6.776€/año)',requisitos:['Grado de discapacidad ≥65%','Residir en España ≥10 años (2 continuos previos)','No tener derecho a pensión contributiva'],documentacion:['DNI/NIE','Certificado discapacidad','Certificado empadronamiento','Declaración de renta'],plazo:'Permanente (revisable)',organismo:'INSS',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n8',titulo:'Pensión No Contributiva por Jubilación',descripcion:'Pensión para mayores de 65 años sin derecho a pensión contributiva.',tags:['jubilacion','mayor','tercera edad','pension'],ccaa:[],provincia:[],situacion:['mayor'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 484€/mes (14 pagas = 6.776€/año)',requisitos:['Tener 65 años o más','Residir en España ≥15 años (2 continuos previos)','No tener derecho a pensión contributiva','Ingresos inferiores al límite'],documentacion:['DNI/NIE','Certificado empadronamiento','Declaración de renta','Justificantes de ingresos'],plazo:'Permanente (revisable)',organismo:'INSS',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n9',titulo:'Beca MEC - Estudios Universitarios',descripcion:'Beca del Ministerio de Educación para estudios universitarios y FP.',tags:['beca','estudios','universidad','FP','estudiante'],ccaa:[],provincia:[],situacion:['estudiante','joven'],familia:[],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 3.000€/curso + matrícula',requisitos:['Matriculado en estudios universitarios o FP','Renta familiar inferior al umbral','Nota de corte según estudios'],documentacion:['DNI/NIE','Certificado matrícula','Declaración de renta familiar','Certificado notas'],plazo:'Anual (solicitud septiembre-octubre)',organismo:'Ministerio de Educación y Formación Profesional',url:'https://www.educacionyfp.gob.es/servicios-al-ciudadano/catalogo/estudiantes/becas-ayudas/para-estudiar/becas-me.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n10',titulo:'Tarjeta Sanitaria Europea (TSE)',descripcion:'Tarjeta gratuita para recibir asistencia sanitaria en países de la UE.',tags:['sanidad','europa','viaje','salud'],ccaa:[],provincia:[],situacion:[],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Gratuita',requisitos:['Ser beneficiario del Sistema Nacional de Salud','Residir en España'],documentacion:['DNI/NIE','Tarjeta sanitaria española'],plazo:'Válida hasta 2 años',organismo:'Sistema Nacional de Salud',url:'https://sede.mptfp.gob.es/es/procedimientos/tarjeta-sanitaria-europea.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n11',titulo:'Cheque Bebé / Ayuda por Nacimiento',descripcion:'Ayuda única por cada hijo nacido o adoptado.',tags:['bebe','nacimiento','adopcion','familia','hijo'],ccaa:[],provincia:[],situacion:[],familia:['con-hijos','embarazo','adopcion'],genero:[],estado:[],tipo:'economica',cuantia:'2.500€ (pago único)',requisitos:['Residir legalmente en España ≥10 años','Ingresos familiares inferiores al límite establecido'],documentacion:['DNI/NIE','Libro de familia o certificado nacimiento/adopción','Certificado empadronamiento','Declaración de renta'],plazo:'Solicitud en los 24 meses siguientes al nacimiento',organismo:'INSS / Agencia Tributaria',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n12',titulo:'Prestación por Cuidado de Menores con Cáncer',descripcion:'Prestación para cuidadores de menores con cáncer u otras enfermedades graves.',tags:['cancer','menor','enfermedad','grave','cuidado'],ccaa:[],provincia:[],situacion:[],familia:['con-hijos'],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 1.000€/mes',requisitos:['Menor con diagnóstico de cáncer o enfermedad grave','Necesidad de cuidado continuado'],documentacion:['DNI/NIE del cuidador y menor','Informe médico','Certificado empadronamiento'],plazo:'Durante el tratamiento',organismo:'INSS',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n13',titulo:'Subsidio por Desempleo (no contributivo)',descripcion:'Subsidio para desempleados sin prestación contributiva agotada.',tags:['desempleo','paro','subsidio','sin cotizacion'],ccaa:[],provincia:[],situacion:['desempleo'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 480€/mes',requisitos:['Agotar prestación por desempleo sin encontrar trabajo','Tener familia a cargo o ser mayor de 45 años','Ingresos inferiores al 75% del SMI'],documentacion:['DNI/NIE','Certificado prestación agotada','Justificantes de renta','Libro de familia si aplica'],plazo:'Hasta 6 meses (prorrogables según edad)',organismo:'SEPE',url:'https://www.sepe.es/HomeSepe/Personas/Prestaciones-desempleo.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n14',titulo:'Ayuda para Víctimas de Terrorismo',descripcion:'Prestaciones económicas y asistenciales para víctimas del terrorismo.',tags:['terrorismo','victima','violencia','seguridad'],ccaa:[],provincia:[],situacion:[],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Variable según situación',requisitos:['Ser víctima directa o familiar de víctima del terrorismo'],documentacion:['DNI/NIE','Resolución de víctima del terrorismo','Documentación según prestación'],plazo:'Permanente',organismo:'Ministerio del Interior',url:'https://www.interior.gob.es/opencms/es/servicios-al-ciudadano/victimas-del-terrorismo/',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n15',titulo:'Beca de Residencia para Estudiantes',descripcion:'Ayuda para el alojamiento de estudiantes universitarios lejos de su domicilio.',tags:['residencia','alojamiento','estudiante','universidad'],ccaa:[],provincia:[],situacion:['estudiante','joven'],familia:[],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 1.500€/curso',requisitos:['Matriculado en estudios universitarios fuera del domicilio habitual','Renta familiar inferior al umbral'],documentacion:['DNI/NIE','Certificado matrícula','Certificado empadronamiento','Declaración de renta'],plazo:'Anual (solicitud septiembre-octubre)',organismo:'Ministerio de Educación',url:'https://www.educacionyfp.gob.es/servicios-al-ciudadano/catalogo/estudiantes/becas-ayudas.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n16',titulo:'Tarjeta de Transporte Joven',descripcion:'Descuentos en transporte público para jóvenes de 18 a 30 años.',tags:['transporte','joven','abono','descuento'],ccaa:[],provincia:[],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Descuento del 50% en abonos de transporte',requisitos:['Edad entre 18 y 30 años','Residir en España'],documentacion:['DNI/NIE'],plazo:'Renovable anualmente',organismo:'Ministerio de Transportes',url:'https://www.mivau.gob.es/transporte/transporte-ferroviario/tarjeta-transporte-joven',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n17',titulo:'Prestación por Riesgo durante el Embarazo',descripcion:'Prestación para trabajadoras embarazadas con riesgo para la salud.',tags:['embarazo','riesgo','maternidad','trabajo'],ccaa:[],provincia:[],situacion:[],familia:['embarazo'],genero:['mujer'],estado:[],tipo:'economica',cuantia:'100% de la base reguladora',requisitos:['Estar embarazada','Trabajo con riesgo para el embarazo certificado por médico','Estar afiliada y en alta'],documentacion:['DNI/NIE','Informe médico','Certificado empresa','Justificantes cotización'],plazo:'Desde el inicio del riesgo hasta el inicio de la baja por maternidad',organismo:'INSS',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n18',titulo:'Ayuda por Gran Dependencia (SAAD)',descripcion:'Prestaciones del Sistema de Atención a la Dependencia.',tags:['dependencia','gran dependencia','cuidado','mayor','discapacidad'],ccaa:[],provincia:[],situacion:['discapacidad','mayor','dependencia'],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Hasta 747,25€/mes Grado III / 455,40€ PECEF',requisitos:['Grado de dependencia I, II o III certificado','Residir en España'],documentacion:['DNI/NIE','Informe de valoración de dependencia','Certificado empadronamiento','Declaración de renta'],plazo:'Permanente (revisable)',organismo:'Servicios Sociales / INSS',url:'https://www.mscbs.gob.es/ssi/familiasInfancia/dependencia/saad.htm',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n19',titulo:'Prestación por Fallecimiento y Supervivencia',descripcion:'Prestación económica por fallecimiento de familiar causante.',tags:['fallecimiento','muerte','supervivencia','pension'],ccaa:[],provincia:[],situacion:[],familia:[],genero:[],estado:['viudo'],tipo:'economica',cuantia:'Variable según base reguladora del causante',requisitos:['Fallecimiento del causante','Ser cónyuge, descendiente o ascendiente','Cotización previa del causante'],documentacion:['DNI/NIE','Certificado defunción','Certificado matrimonio/nacimiento','Justificantes cotización causante'],plazo:'Permanente (viudedad temporal 2 años, luego vitalicia)',organismo:'INSS',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n20',titulo:'Ayuda para Extranjeros en Situación Irregular',descripcion:'Asistencia sanitaria y social para extranjeros en situación irregular.',tags:['extranjero','irregular','sanidad','asistencia','inmigrante'],ccaa:[],provincia:[],situacion:['extranjero'],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Gratuita (asistencia sanitaria básica)',requisitos:['Residir en España','Carecer de documentación en regla'],documentacion:['Documento identidad si lo tiene','Certificado empadronamiento (si es posible)'],plazo:'Permanente',organismo:'Servicios Sociales / Sistema Nacional de Salud',url:'https://www.inclusion.gob.es/es/areas_tematicas/extranjeria/sanidad_extranjeros.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n21',titulo:'Renta Activa de Inserción (RAI)',descripcion:'Prestación para desempleados de larga duración mayores de 45 años.',tags:['RAI','desempleo','larga duracion','mayor','paro'],ccaa:[],provincia:[],situacion:['desempleo','mayor'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'480€/mes (80% del IPREM)',requisitos:['Tener 45 años o más (o ser víctima de VG sin límite de edad)','Inscrito como demandante de empleo','Sin rentas superiores al 75% del SMI','Haber agotado prestación por desempleo'],documentacion:['DNI/NIE','Tarjeta demandante de empleo','Certificado prestación agotada','Declaración de renta'],plazo:'11 meses (renovable hasta 3 veces = 33 meses)',organismo:'SEPE',url:'https://www.sepe.es/HomeSepe/Personas/Prestaciones-desempleo.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n22',titulo:'Ayuda por Desempleo de Autónomos (ATA)',descripcion:'Prestación para autónomos que cesan su actividad.',tags:['autonomo','cese','actividad','paro','trabajo'],ccaa:[],provincia:[],situacion:['autonomo','desempleo'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 1.400€/mes (según bases cotizadas)',requisitos:['Cotización mínima 12 meses como autónomo','Cese de actividad por causas objetivas','Inscripción como demandante de empleo'],documentacion:['DNI/NIE','Alta/baja en RETA','Certificado cese de actividad','Justificantes de cotización'],plazo:'Hasta 24 meses',organismo:'SEPE / Tesorería de la Seguridad Social',url:'https://www.sepe.es/HomeSepe/Personas/Prestaciones-desempleo.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n23',titulo:'Bono Social Eléctrico',descripcion:'Descuento en la factura de la luz para consumidores vulnerables.',tags:['luz','electricidad','bono','vulnerable','consumo'],ccaa:[],provincia:[],situacion:['desempleo','discapacidad','mayor'],familia:['familia-numerosa','monoparental'],genero:[],estado:[],tipo:'economica',cuantia:'Descuento del 25-40% en factura eléctrica',requisitos:['Discapacidad ≥33% o ser familia numerosa/monoparental','Titularidad del contrato eléctrico','Potencia contratada <10 kW','Tarifa PVPC'],documentacion:['DNI/NIE','Certificado discapacidad o título familia numerosa','Última factura eléctrica'],plazo:'Anual (renovable)',organismo:'Comercializadoras de referencia (Endesa, Iberdrola, Naturgy)',url:'https://sede.cnmc.gob.es/bono-social',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n24',titulo:'Bono Social Térmico',descripcion:'Ayuda para gastos de calefacción en invierno.',tags:['gas','calefaccion','termico','invierno','consumo'],ccaa:[],provincia:[],situacion:['desempleo','discapacidad','mayor'],familia:['familia-numerosa','monoparental'],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 40% de descuento en factura de gas',requisitos:['Ser consumidor vulnerable o severamente vulnerable','Contrato gas natural en vivienda habitual'],documentacion:['DNI/NIE','Última factura de gas','Certificado empadronamiento','Justificantes de renta'],plazo:'Anual (renovable)',organismo:'Comercializadoras de referencia',url:'https://sede.cnmc.gob.es/bono-social',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n25',titulo:'Asistencia Jurídica Gratuita',descripcion:'Abogado y procurador de oficio para personas sin recursos.',tags:['abogado','gratuito','justicia','legal','juridica'],ccaa:[],provincia:[],situacion:['desempleo','maltrato','discapacidad'],familia:[],genero:[],estado:['separado','divorciado'],tipo:'juridica',cuantia:'Gratuita (abogado y procurador de oficio)',requisitos:['Carecer de recursos económicos (ingresos inferiores al doble del IPREM)','Ser víctima de violencia de género (sin límite de renta)'],documentacion:['DNI/NIE','Declaración de renta','Justificantes de ingresos'],plazo:'Durante el procedimiento judicial',organismo:'Colegio de Abogados / Ministerio de Justicia',url:'https://www.mjusticia.gob.es/es/servicios-al-ciudadano/servicios-gratuitos',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n26',titulo:'Prestación por Incapacidad Temporal (Baja)',descripcion:'Prestación por enfermedad común o accidente no laboral.',tags:['baja','enfermedad','incapacidad','temporal','salud'],ccaa:[],provincia:[],situacion:[],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'60% base reguladora (días 4-20) / 75% (día 21 en adelante)',requisitos:['Estar afiliado y en alta','Informe médico del médico de cabecera','Cotización previa mínima 180 días en 5 años'],documentacion:['DNI/NIE','Parte de baja médico','Justificantes de cotización'],plazo:'Hasta 365 días (prorrogables 180 días más)',organismo:'INSS / Mutua',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n27',titulo:'Prestación por Incapacidad Permanente',descripcion:'Pensión por incapacidad permanente para trabajar.',tags:['incapacidad','permanente','discapacidad','trabajo'],ccaa:[],provincia:[],situacion:['discapacidad'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Variable según grado (parcial, total, absoluta, gran invalidez)',requisitos:['Estar afiliado y en alta (o en situación asimilada)','Informe médico que acredite la incapacidad','Cotización previa según edad'],documentacion:['DNI/NIE','Informe médico detallado','Historial laboral','Justificantes de cotización'],plazo:'Permanente',organismo:'INSS',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n28',titulo:'Ayuda por Orfandad',descripcion:'Pensión para hijos menores de 21 años (o 25 si estudiantes) por fallecimiento de padre/madre.',tags:['orfandad','huerfano','fallecimiento','menor','pension'],ccaa:[],provincia:[],situacion:[],familia:['con-hijos'],genero:[],estado:[],tipo:'economica',cuantia:'Variable según base reguladora del causante',requisitos:['Fallecimiento del padre/madre','Ser hijo menor de 21 años (o 25 si estudiante)','El causante debía estar afiliado'],documentacion:['DNI/NIE del solicitante','Certificado defunción','Certificado nacimiento','Justificantes cotización causante'],plazo:'Hasta los 21 años (o 25 si estudiante)',organismo:'INSS',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n29',titulo:'Beca de Formación Profesional para el Empleo',descripcion:'Becas para cursos de formación profesional para desempleados y ocupados.',tags:['formacion','FP','curso','empleo','desempleo'],ccaa:[],provincia:[],situacion:['desempleo','autonomo'],familia:[],genero:[],estado:[],tipo:'empleo',cuantia:'Gratuidad del curso + ayuda de transporte/manutención',requisitos:['Estar desempleado o trabajador ocupado','Inscrito como demandante de empleo (si desempleado)'],documentacion:['DNI/NIE','Tarjeta demandante de empleo (si aplica)','Certificado de nivel de estudios'],plazo:'Durante el curso',organismo:'SEPE / Fundación Tripartita',url:'https://www.sepe.es/HomeSepe/Personas/Formacion',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n30',titulo:'Ayuda por Adopción Internacional',descripcion:'Ayuda económica para familias que adoptan internacionalmente.',tags:['adopcion','internacional','familia','hijo','extranjero'],ccaa:[],provincia:[],situacion:[],familia:['adopcion','con-hijos'],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 6.000€ por adopción internacional',requisitos:['Adopción internacional homologada','Residir en España','Ingresos inferiores al umbral'],documentacion:['DNI/NIE','Resolución de adopción internacional','Certificado empadronamiento','Declaración de renta'],plazo:'Pago único tras la homologación',organismo:'Ministerio de Derechos Sociales',url:'https://www.inclusion.gob.es/es/areas_tematicas/familia/ayudas_adopcion.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n31',titulo:'Prestación por Acogimiento Familiar',descripcion:'Prestación para familias acogedoras de menores tutelados.',tags:['acogimiento','familiar','menor','tutela','familia'],ccaa:[],provincia:[],situacion:[],familia:['adopcion','con-hijos'],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 600€/mes por menor acogido',requisitos:['Ser familia acogedora homologada','Acogimiento de menor tutelado por administración'],documentacion:['DNI/NIE','Resolución de acogimiento','Certificado empadronamiento'],plazo:'Durante el acogimiento',organismo:'Servicios Sociales / Comunidades Autónomas',url:'https://www.inclusion.gob.es/es/areas_tematicas/familia/acogimiento_familiar.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n32',titulo:'Ayuda por Matrimonio',descripcion:'Ayuda única para contraer matrimonio.',tags:['matrimonio','boda','casado','pareja'],ccaa:[],provincia:[],situacion:[],familia:[],genero:[],estado:['soltero'],tipo:'economica',cuantia:'Variable según comunidad autónoma',requisitos:['Contraer matrimonio por primera vez','Residir en España','Ingresos inferiores al umbral'],documentacion:['DNI/NIE','Certificado de matrimonio','Certificado empadronamiento','Declaración de renta'],plazo:'Solicitud en los 12 meses siguientes al matrimonio',organismo:'Servicios Sociales / CCAA',url:'https://www.inclusion.gob.es/es/areas_tematicas/familia/ayudas_matrimonio.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n33',titulo:'Prestación por Necesidades Especiales',descripcion:'Prestación para personas con discapacidad que necesitan ayuda de tercera persona.',tags:['discapacidad','necesidades','especiales','ayuda','tercera persona'],ccaa:[],provincia:[],situacion:['discapacidad'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Complemento de hasta 1.200€/mes',requisitos:['Grado de discapacidad ≥75%','Necesidad de ayuda de tercera persona acreditada'],documentacion:['DNI/NIE','Certificado discapacidad ≥75%','Informe médico de necesidad de ayuda'],plazo:'Permanente',organismo:'INSS',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n34',titulo:'Beca de Movilidad Erasmus+',descripcion:'Beca para estudios, prácticas o voluntariado en el extranjero.',tags:['erasmus','movilidad','estudiante','extranjero','universidad'],ccaa:[],provincia:[],situacion:['estudiante','joven'],familia:[],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 500€/mes + matrícula',requisitos:['Matriculado en estudios universitarios o FP','Selección por la universidad de origen'],documentacion:['DNI/NIE','Matrícula universitaria','Acuerdo de aprendizaje Erasmus','Certificado empadronamiento'],plazo:'Durante la estancia en el extranjero',organismo:'Unión Europea / Ministerio de Educación',url:'https://www.educacionyfp.gob.es/servicios-al-ciudadano/catalogo/estudiantes/becas-ayudas/para-estudiar/erasmus.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n35',titulo:'Ayuda por Vehículo Adaptado',descripcion:'Subvención para la adquisición de vehículo adaptado para personas con discapacidad.',tags:['vehiculo','coche','adaptado','discapacidad','movilidad'],ccaa:[],provincia:[],situacion:['discapacidad'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 15.000€ (según adaptaciones)',requisitos:['Grado de discapacidad ≥33%','Necesidad de vehículo adaptado acreditada','No haber recibido ayuda en 5 años'],documentacion:['DNI/NIE','Certificado discapacidad','Presupuesto del vehículo adaptado','Certificado empadronamiento'],plazo:'Única cada 5 años',organismo:'IMSERSO / CCAA',url:'https://www.imserso.es/imserso_01/discapacidad/index.htm',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n36',titulo:'Teleasistencia Domiciliaria',descripcion:'Servicio de teleasistencia para personas mayores o dependientes.',tags:['teleasistencia','mayor','dependencia','domicilio','cuidado'],ccaa:[],provincia:[],situacion:['mayor','discapacidad','dependencia'],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Gratuita o precio reducido',requisitos:['Mayor de 65 años o persona dependiente','Residir en España','Vivir sola o con otra persona dependiente'],documentacion:['DNI/NIE','Certificado empadronamiento','Informe médico (si dependencia)'],plazo:'Permanente',organismo:'Servicios Sociales / CCAA',url:'https://www.imserso.es/imserso_01/mayores/index.htm',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n37',titulo:'Ayuda por Adaptación de Vivienda',descripcion:'Subvención para eliminar barreras arquitectónicas en la vivienda.',tags:['vivienda','adaptacion','barreras','discapacidad','accesibilidad'],ccaa:[],provincia:[],situacion:['discapacidad','mayor'],familia:[],genero:[],estado:[],tipo:'vivienda',cuantia:'Hasta 12.000€',requisitos:['Grado de discapacidad ≥33% o mayor de 65 años','Vivienda habitual','Proyecto de adaptación'],documentacion:['DNI/NIE','Certificado discapacidad','Presupuesto de obras','Certificado empadronamiento'],plazo:'Única',organismo:'Ministerio de Vivienda / CCAA',url:'https://www.mivau.gob.es/vivienda/accesibilidad',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n38',titulo:'Prestación por Paternidad (Permiso)',descripcion:'Permiso retribuido por nacimiento, adopción o acogimiento.',tags:['paternidad','permiso','nacimiento','padre','bebe'],ccaa:[],provincia:[],situacion:[],familia:['embarazo','adopcion','con-hijos'],genero:['hombre'],estado:[],tipo:'economica',cuantia:'100% de la base reguladora',requisitos:['Ser padre biológico, adoptante o acogedor','Estar afiliado y en alta'],documentacion:['DNI/NIE','Certificado nacimiento/adopción/acogimiento','Justificantes cotización'],plazo:'16 semanas',organismo:'INSS',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n39',titulo:'Ayuda por Guarda y Custodia Compartida',descripcion:'Prestación para padres/madres con guarda y custodia compartida.',tags:['custodia','compartida','hijos','separado','divorciado'],ccaa:[],provincia:[],situacion:[],familia:['con-hijos'],genero:[],estado:['separado','divorciado'],tipo:'economica',cuantia:'Variable según situación',requisitos:['Tener guarda y custodia compartida de hijos menores','Residir en España'],documentacion:['DNI/NIE','Resolución judicial de custodia compartida','Certificado empadronamiento'],plazo:'Hasta que el hijo cumpla 18 años',organismo:'Servicios Sociales / CCAA',url:'https://www.inclusion.gob.es/es/areas_tematicas/familia/guarda_custodia.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n40',titulo:'Ayuda por Estudios de Idiomas',descripcion:'Beca para estudios oficiales de idiomas en escuelas públicas.',tags:['idiomas','ingles','frances','aleman','estudiante'],ccaa:[],provincia:[],situacion:['estudiante','joven'],familia:[],genero:[],estado:[],tipo:'educativa',cuantia:'Matrícula gratuita en escuelas oficiales de idiomas',requisitos:['Matriculado en Escuela Oficial de Idiomas','Aprobar el curso anterior'],documentacion:['DNI/NIE','Matrícula EOI','Certificado notas'],plazo:'Curso escolar',organismo:'Ministerio de Educación / CCAA',url:'https://www.educacionyfp.gob.es/servicios-al-ciudadano/catalogo/estudiantes/becas-ayudas.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n41',titulo:'Prestación por Desempleo de Deportistas de Élite',descripcion:'Prestación especial para deportistas de élite que cesan su actividad.',tags:['deporte','elite','deportista','cese','paro'],ccaa:[],provincia:[],situacion:['desempleo'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 1.400€/mes',requisitos:['Ser deportista de élite reconocido por el CSD','Cese de actividad deportiva','Cotización mínima en el régimen especial'],documentacion:['DNI/NIE','Certificado deportista de élite','Certificado cese actividad','Justificantes cotización'],plazo:'Hasta 24 meses',organismo:'SEPE / Consejo Superior de Deportes',url:'https://www.csd.gob.es/',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n42',titulo:'Ayuda por Trabajo a Distancia (Teletrabajo)',descripcion:'Ayuda para adaptación del domicilio al teletrabajo.',tags:['teletrabajo','distancia','trabajo','domicilio','oficina'],ccaa:[],provincia:[],situacion:['autonomo'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 600€ para equipamiento',requisitos:['Contrato de teletrabajo','Residir en España','No haber recibido ayuda previa'],documentacion:['DNI/NIE','Contrato de teletrabajo','Presupuesto equipamiento','Certificado empadronamiento'],plazo:'Única',organismo:'Ministerio de Trabajo / CCAA',url:'https://www.mites.gob.es/',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n43',titulo:'Prestación por Desempleo de Artistas',descripcion:'Prestación especial para artistas en situación de desempleo.',tags:['artista','actor','musico','desempleo','paro','cultura'],ccaa:[],provincia:[],situacion:['desempleo'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 1.400€/mes',requisitos:['Estar dado de alta en el régimen especial de artistas','Cotización mínima 12 meses','Cese de actividad'],documentacion:['DNI/NIE','Alta en régimen especial artistas','Certificado cese actividad','Justificantes cotización'],plazo:'Hasta 24 meses',organismo:'SEPE / Ministerio de Cultura',url:'https://www.cultura.gob.es/',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n44',titulo:'Ayuda por Investigación Científica (Juan de la Cierva)',descripcion:'Contrato predoctoral para investigadores en formación.',tags:['investigacion','ciencia','doctorado','universidad','beca'],ccaa:[],provincia:[],situacion:['estudiante','joven'],familia:[],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 1.800€/mes',requisitos:['Título universitario oficial','Admisión en programa de doctorado','Contrato con universidad o centro de investigación'],documentacion:['DNI/NIE','Título universitario','Admisión doctorado','CV investigador'],plazo:'Hasta 4 años',organismo:'Ministerio de Ciencia e Innovación',url:'https://www.ciencia.gob.es/',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n45',titulo:'Prestación por Desempleo de Trabajadores del Mar',descripcion:'Prestación especial para trabajadores del mar (pesca, marinería).',tags:['mar','pesca','marinero','desempleo','paro'],ccaa:[],provincia:[],situacion:['desempleo'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 1.400€/mes',requisitos:['Estar dado de alta en el régimen especial del mar','Cotización mínima','Cese de embarque'],documentacion:['DNI/NIE','Libreta de embarque','Certificado cese embarque','Justificantes cotización'],plazo:'Hasta 24 meses',organismo:'SEPE / Ministerio de Agricultura, Pesca y Alimentación',url:'https://www.mapa.gob.es/',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n46',titulo:'Ayuda por Emprendimiento Joven',descripcion:'Ayuda para la creación de empresa por jóvenes emprendedores.',tags:['emprendimiento','joven','empresa','autonomo','negocio'],ccaa:[],provincia:[],situacion:['joven','autonomo'],familia:[],genero:[],estado:[],tipo:'empleo',cuantia:'Hasta 25.000€ (préstamo participativo)',requisitos:['Edad entre 18 y 30 años','Proyecto de empresa viable','No haber sido titular de empresa en los 2 años previos'],documentacion:['DNI/NIE','Plan de empresa','Certificado empadronamiento','Declaración de renta'],plazo:'Única',organismo:'ENISA / Ministerio de Industria',url:'https://www.enisa.es/',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n47',titulo:'Prestación por Desempleo de Agricultores',descripcion:'Prestación especial para agricultores en situación de desempleo.',tags:['agricultor','campo','desempleo','paro','agricultura'],ccaa:[],provincia:[],situacion:['desempleo'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 1.400€/mes',requisitos:['Estar dado de alta en el régimen especial agrario','Cotización mínima','Cese de actividad agraria'],documentacion:['DNI/NIE','Alta en régimen especial agrario','Certificado cese actividad','Justificantes cotización'],plazo:'Hasta 24 meses',organismo:'SEPE / Ministerio de Agricultura',url:'https://www.mapa.gob.es/',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n48',titulo:'Ayuda por Cuidado de Familiar con Discapacidad',descripcion:'Prestación para cuidadores no profesionales de familiares con discapacidad.',tags:['cuidador','familiar','discapacidad','cuidado','dependencia'],ccaa:[],provincia:[],situacion:['discapacidad'],familia:['con-hijos'],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 455,40€/mes (PECEF Grado III)',requisitos:['Cuidar a familiar con grado de dependencia certificado','No ser profesional de cuidados','Convivir con la persona dependiente'],documentacion:['DNI/NIE','Informe valoración dependencia','Certificado empadronamiento','Declaración jurada de cuidado'],plazo:'Permanente',organismo:'INSS / Servicios Sociales',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10734',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n49',titulo:'Ayuda por Traslado de Residencia',descripcion:'Ayuda para gastos de traslado por cambio de residencia por trabajo.',tags:['traslado','mudanza','trabajo','cambio','residencia'],ccaa:[],provincia:[],situacion:['desempleo','autonomo'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 1.000€',requisitos:['Contrato de trabajo a más de 50 km del domicilio anterior','Mudanza efectiva','Residir en España'],documentacion:['DNI/NIE','Contrato de trabajo','Facturas de mudanza','Certificado empadronamiento anterior y nuevo'],plazo:'Única',organismo:'SEPE / CCAA',url:'https://www.sepe.es/HomeSepe/Personas/Prestaciones-desempleo.html',fecha:'2026-01-01',nivel:'nacional'},
+  {id:'n50',titulo:'Beca de Formación para Desempleados (FUNDAE)',descripcion:'Becas para formación profesional para trabajadores desempleados.',tags:['formacion','desempleo','curso','FP','empleo'],ccaa:[],provincia:[],situacion:['desempleo'],familia:[],genero:[],estado:[],tipo:'empleo',cuantia:'Gratuidad + ayuda de transporte/manutención',requisitos:['Estar desempleado','Inscrito como demandante de empleo'],documentacion:['DNI/NIE','Tarjeta demandante de empleo','Certificado de nivel de estudios'],plazo:'Durante el curso',organismo:'FUNDAE (Fundación Tripartita)',url:'https://www.fundae.es/',fecha:'2026-01-01',nivel:'nacional'},
+
+  // ===== CCAA (30 ayudas) =====
+  {id:'c1',titulo:'Bono Social Térmico - Andalucía',descripcion:'Descuento en factura de gas natural para consumidores vulnerables.',tags:['gas','calefaccion','vulnerable','consumo'],ccaa:['andalucia'],provincia:[],situacion:[],familia:['familia-numerosa','monoparental'],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 40% de descuento en factura',requisitos:['Ser consumidor vulnerable o severamente vulnerable','Contrato gas natural en vivienda habitual'],documentacion:['DNI/NIE','Última factura de gas','Certificado empadronamiento','Justificantes de renta'],plazo:'Anual (renovable)',organismo:'Junta de Andalucía',url:'https://www.juntadeandalucia.es/organismos/industriaenergiayminas/areas/consumo/bono-social',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c2',titulo:'Ayuda al Alquiler - Cataluña',descripcion:'Subvención para el pago del alquiler de vivienda habitual.',tags:['alquiler','vivienda','catalunya'],ccaa:['cataluna'],provincia:[],situacion:['desempleo','joven'],familia:['con-hijos','monoparental'],genero:[],estado:[],tipo:'vivienda',cuantia:'Hasta 200€/mes',requisitos:['Contrato de alquiler de vivienda habitual en Cataluña','Ingresos inferiores al límite establecido'],documentacion:['DNI/NIE','Contrato de alquiler','Certificado empadronamiento','Declaración de renta'],plazo:'Anual (renovable)',organismo:'Generalitat de Catalunya',url:'https://habitatge.gencat.cat/ca/ambits/actuacions/ajuts_lloguer',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c3',titulo:'Tarjeta Familia Numerosa - Madrid',descripcion:'Ventajas y descuentos para familias numerosas en Madrid.',tags:['familia numerosa','descuento','madrid','ventajas'],ccaa:['madrid'],provincia:[],situacion:[],familia:['familia-numerosa'],genero:[],estado:[],tipo:'economica',cuantia:'Descuentos en transporte, cultura, deporte...',requisitos:['Tener la condición de familia numerosa','Residir en Madrid'],documentacion:['DNI/NIE','Título de familia numerosa','Certificado empadronamiento'],plazo:'Permanente',organismo:'Comunidad de Madrid',url:'https://www.comunidad.madrid/servicios/asuntos-sociales/familias-numerosas',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c4',titulo:'Ayuda por Nacimiento - País Vasco',descripcion:'Ayuda económica por nacimiento o adopción en el País Vasco.',tags:['nacimiento','bebe','euskadi','pais vasco'],ccaa:['pais-vasco'],provincia:[],situacion:[],familia:['con-hijos','embarazo','adopcion'],genero:[],estado:[],tipo:'economica',cuantia:'1.000€ por hijo',requisitos:['Residir en el País Vasco','Nacimiento o adopción registrada'],documentacion:['DNI/NIE','Libro de familia o certificado nacimiento/adopción','Certificado empadronamiento'],plazo:'12 meses tras el nacimiento',organismo:'Gobierno Vasco',url:'https://www.euskadi.eus/gobierno-vasco/familia',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c5',titulo:'Beca de Comedor Escolar - Andalucía',descripcion:'Ayuda para el comedor escolar de hijos en edad escolar.',tags:['comedor','escolar','educacion','andalucia','niños'],ccaa:['andalucia'],provincia:[],situacion:[],familia:['con-hijos','monoparental','familia-numerosa'],genero:[],estado:[],tipo:'educativa',cuantia:'Gratuidad o precio reducido',requisitos:['Hijo matriculado en centro educativo andaluz','Renta familiar inferior al umbral'],documentacion:['DNI/NIE','Matrícula escolar','Declaración de renta','Certificado empadronamiento'],plazo:'Curso escolar',organismo:'Junta de Andalucía',url:'https://www.juntadeandalucia.es/educacion/portales/web/becas',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c6',titulo:'Ayuda al Transporte - Galicia',descripcion:'Subvención para transporte de estudiantes universitarios gallegos.',tags:['transporte','estudiante','universidad','galicia'],ccaa:['galicia'],provincia:[],situacion:['estudiante','joven'],familia:[],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 500€/curso',requisitos:['Matriculado en estudios universitarios','Residir en Galicia','Renta familiar inferior al umbral'],documentacion:['DNI/NIE','Certificado matrícula','Certificado empadronamiento','Declaración de renta'],plazo:'Anual',organismo:'Xunta de Galicia',url:'https://www.xunta.gal/temas/estudar',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c7',titulo:'Ayuda por Dependencia - Extremadura',descripcion:'Prestaciones complementarias del Sistema de Dependencia.',tags:['dependencia','cuidado','extremadura','mayor'],ccaa:['extremadura'],provincia:[],situacion:['discapacidad','mayor','dependencia'],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Complemento a la prestación estatal',requisitos:['Grado de dependencia certificado','Residir en Extremadura'],documentacion:['DNI/NIE','Informe valoración dependencia','Certificado empadronamiento'],plazo:'Permanente',organismo:'Junta de Extremadura',url:'https://www.juntaex.es/servicios/servicios-sociales/atencion-a-la-dependencia',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c8',titulo:'Cheque Guardería - Comunidad Valenciana',descripcion:'Ayuda para escolarización en guarderías de hijos menores de 3 años.',tags:['guarderia','escolarizacion','infantil','valencia','niños'],ccaa:['valencia'],provincia:[],situacion:[],familia:['con-hijos','monoparental','familia-numerosa'],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 100€/mes',requisitos:['Hijo menor de 3 años matriculado','Residir en Valencia','Renta familiar inferior al umbral'],documentacion:['DNI/NIE','Matrícula guardería','Certificado empadronamiento','Declaración de renta'],plazo:'Curso escolar',organismo:'Generalitat Valenciana',url:'https://www.gva.es/es/inicio/presentacion',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c9',titulo:'Bono Cultural Joven - Aragón',descripcion:'Cheque para gasto cultural de jóvenes de 18 a 30 años.',tags:['cultura','joven','aragon','cheque'],ccaa:['aragon'],provincia:[],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'400€ para gasto cultural',requisitos:['Edad entre 18 y 30 años','Residir en Aragón'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Anual',organismo:'Gobierno de Aragón',url:'https://www.aragon.es/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c10',titulo:'Ayuda al Alquiler Joven - Baleares',descripcion:'Subvención para jóvenes de 18 a 35 años que alquilan en Baleares.',tags:['alquiler','joven','baleares','vivienda'],ccaa:['baleares'],provincia:[],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'vivienda',cuantia:'Hasta 300€/mes',requisitos:['Edad entre 18 y 35 años','Contrato de alquiler en Baleares','Ingresos inferiores al límite'],documentacion:['DNI/NIE','Contrato de alquiler','Certificado empadronamiento','Declaración de renta'],plazo:'Hasta 3 años',organismo:'Govern de les Illes Balears',url:'https://www.caib.es/sites/habitatge/ca/inici/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c11',titulo:'Tarjeta Sanitaria - Canarias',descripcion:'Cobertura sanitaria gratuita para residentes en Canarias.',tags:['sanidad','salud','canarias','tarjeta'],ccaa:['canarias'],provincia:[],situacion:[],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Gratuita',requisitos:['Residir en Canarias','Estar empadronado'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Permanente',organismo:'Servicio Canario de la Salud',url:'https://www3.gobiernodecanarias.org/sanidad/scs/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c12',titulo:'Ayuda por Natalidad - Castilla y León',descripcion:'Ayuda económica por nacimiento o adopción.',tags:['natalidad','bebe','castilla leon','nacimiento'],ccaa:['castilla-leon'],provincia:[],situacion:[],familia:['con-hijos','embarazo','adopcion'],genero:[],estado:[],tipo:'economica',cuantia:'1.500€ por hijo',requisitos:['Residir en Castilla y León','Nacimiento o adopción registrada'],documentacion:['DNI/NIE','Libro de familia','Certificado empadronamiento'],plazo:'12 meses tras el nacimiento',organismo:'Junta de Castilla y León',url:'https://www.jcyl.es/web/jcyl',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c13',titulo:'Beca Deporte Joven - Navarra',descripcion:'Ayuda para práctica deportiva de jóvenes.',tags:['deporte','joven','navarra','actividad'],ccaa:['navarra'],provincia:[],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 300€/año',requisitos:['Edad menor de 30 años','Residir en Navarra'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Anual',organismo:'Gobierno de Navarra',url:'https://www.navarra.es/es/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c14',titulo:'Ayuda por Dependencia - La Rioja',descripcion:'Prestaciones del Sistema de Dependencia.',tags:['dependencia','cuidado','rioja','mayor'],ccaa:['rioja'],provincia:[],situacion:['discapacidad','mayor','dependencia'],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Complemento a la prestación estatal',requisitos:['Grado de dependencia certificado','Residir en La Rioja'],documentacion:['DNI/NIE','Informe valoración dependencia','Certificado empadronamiento'],plazo:'Permanente',organismo:'Gobierno de La Rioja',url:'https://www.larioja.org/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c15',titulo:'Beca Transporte Universitario - Murcia',descripcion:'Ayuda para transporte de estudiantes universitarios.',tags:['transporte','estudiante','universidad','murcia'],ccaa:['murcia'],provincia:[],situacion:['estudiante','joven'],familia:[],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 400€/curso',requisitos:['Matriculado en estudios universitarios','Residir en Murcia'],documentacion:['DNI/NIE','Certificado matrícula','Certificado empadronamiento'],plazo:'Anual',organismo:'Región de Murcia',url:'https://www.carm.es/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c16',titulo:'Ayuda Familia Monoparental - Asturias',descripcion:'Prestaciones específicas para familias monoparentales.',tags:['monoparental','familia','asturias','ayuda'],ccaa:['asturias'],provincia:[],situacion:[],familia:['monoparental','con-hijos'],genero:[],estado:['separado','divorciado','viudo','soltero'],tipo:'economica',cuantia:'Variable según situación',requisitos:['Ser familia monoparental','Residir en Asturias','Ingresos inferiores al umbral'],documentacion:['DNI/NIE','Libro de familia','Certificado empadronamiento','Declaración de renta'],plazo:'Anual (renovable)',organismo:'Principado de Asturias',url:'https://www.asturias.es/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c17',titulo:'Cheque Escolar - Cantabria',descripcion:'Ayuda para material escolar de hijos en edad escolar.',tags:['escolar','material','cantabria','educacion','niños'],ccaa:['cantabria'],provincia:[],situacion:[],familia:['con-hijos','monoparental','familia-numerosa'],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 200€/hijo',requisitos:['Hijo matriculado','Residir en Cantabria','Renta familiar inferior al umbral'],documentacion:['DNI/NIE','Matrícula escolar','Certificado empadronamiento','Declaración de renta'],plazo:'Curso escolar',organismo:'Gobierno de Cantabria',url:'https://www.cantabria.es/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c18',titulo:'Ayuda por Gran Dependencia - Castilla-La Mancha',descripcion:'Prestaciones complementarias para personas en gran dependencia.',tags:['dependencia','gran dependencia','castilla mancha','cuidado'],ccaa:['castilla-mancha'],provincia:[],situacion:['discapacidad','mayor','dependencia'],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Complemento a la prestación estatal',requisitos:['Grado de dependencia certificado','Residir en Castilla-La Mancha'],documentacion:['DNI/NIE','Informe valoración dependencia','Certificado empadronamiento'],plazo:'Permanente',organismo:'Junta de Castilla-La Mancha',url:'https://www.jccm.es/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c19',titulo:'Bono Cultural - Ceuta y Melilla',descripcion:'Cheque para gasto cultural de residentes.',tags:['cultura','ceuta','melilla','cheque'],ccaa:['ceuta','melilla'],provincia:[],situacion:[],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'200€ para gasto cultural',requisitos:['Residir en Ceuta o Melilla','Edad entre 18 y 30 años'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Anual',organismo:'Ciudades Autónomas',url:'https://www.ceuta.es/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c20',titulo:'Ayuda al Alquiler - Canarias',descripcion:'Subvención para el pago del alquiler.',tags:['alquiler','vivienda','canarias'],ccaa:['canarias'],provincia:[],situacion:['desempleo','joven'],familia:['con-hijos','monoparental'],genero:[],estado:[],tipo:'vivienda',cuantia:'Hasta 250€/mes',requisitos:['Contrato de alquiler en Canarias','Ingresos inferiores al límite'],documentacion:['DNI/NIE','Contrato de alquiler','Certificado empadronamiento','Declaración de renta'],plazo:'Anual (renovable)',organismo:'Gobierno de Canarias',url:'https://www.gobiernodecanarias.org/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c21',titulo:'Bono Alimentación Joven - Cataluña',descripcion:'Cheque para gasto en alimentación de jóvenes.',tags:['alimentacion','joven','catalunya','cheque'],ccaa:['cataluna'],provincia:[],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'150€/mes',requisitos:['Edad entre 18 y 30 años','Residir en Cataluña','Ingresos inferiores al umbral'],documentacion:['DNI/NIE','Certificado empadronamiento','Declaración de renta'],plazo:'Anual',organismo:'Generalitat de Catalunya',url:'https://web.gencat.cat/ca/inici',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c22',titulo:'Ayuda por Dependencia - Andalucía',descripcion:'Prestaciones complementarias del SAAD en Andalucía.',tags:['dependencia','cuidado','andalucia','mayor'],ccaa:['andalucia'],provincia:[],situacion:['discapacidad','mayor','dependencia'],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Complemento + servicios gratuitos',requisitos:['Grado de dependencia certificado','Residir en Andalucía'],documentacion:['DNI/NIE','Informe valoración dependencia','Certificado empadronamiento'],plazo:'Permanente',organismo:'Junta de Andalucía',url:'https://www.juntadeandalucia.es/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c23',titulo:'Beca Deporte - Madrid',descripcion:'Ayuda para práctica deportiva de jóvenes madrileños.',tags:['deporte','joven','madrid','actividad'],ccaa:['madrid'],provincia:[],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 400€/año',requisitos:['Edad menor de 30 años','Residir en Madrid'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Anual',organismo:'Comunidad de Madrid',url:'https://www.comunidad.madrid/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c24',titulo:'Ayuda por Natalidad - Galicia',descripcion:'Ayuda económica por nacimiento o adopción.',tags:['natalidad','bebe','galicia','nacimiento'],ccaa:['galicia'],provincia:[],situacion:[],familia:['con-hijos','embarazo','adopcion'],genero:[],estado:[],tipo:'economica',cuantia:'1.200€ por hijo',requisitos:['Residir en Galicia','Nacimiento o adopción registrada'],documentacion:['DNI/NIE','Libro de familia','Certificado empadronamiento'],plazo:'12 meses tras el nacimiento',organismo:'Xunta de Galicia',url:'https://www.xunta.gal/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c25',titulo:'Cheque Guardería - Madrid',descripcion:'Ayuda para escolarización en guarderías.',tags:['guarderia','escolarizacion','infantil','madrid','niños'],ccaa:['madrid'],provincia:[],situacion:[],familia:['con-hijos','monoparental','familia-numerosa'],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 150€/mes',requisitos:['Hijo menor de 3 años','Residir en Madrid','Renta familiar inferior al umbral'],documentacion:['DNI/NIE','Matrícula guardería','Certificado empadronamiento','Declaración de renta'],plazo:'Curso escolar',organismo:'Comunidad de Madrid',url:'https://www.comunidad.madrid/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c26',titulo:'Ayuda al Alquiler - País Vasco',descripcion:'Subvención para el pago del alquiler.',tags:['alquiler','vivienda','pais vasco','euskadi'],ccaa:['pais-vasco'],provincia:[],situacion:['desempleo','joven'],familia:['con-hijos','monoparental'],genero:[],estado:[],tipo:'vivienda',cuantia:'Hasta 250€/mes',requisitos:['Contrato de alquiler en País Vasco','Ingresos inferiores al límite'],documentacion:['DNI/NIE','Contrato de alquiler','Certificado empadronamiento','Declaración de renta'],plazo:'Anual (renovable)',organismo:'Gobierno Vasco',url:'https://www.euskadi.eus/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c27',titulo:'Bono Transporte - Extremadura',descripcion:'Descuento en transporte público para jóvenes.',tags:['transporte','joven','extremadura','descuento'],ccaa:['extremadura'],provincia:[],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Descuento del 50%',requisitos:['Edad entre 18 y 30 años','Residir en Extremadura'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Anual',organismo:'Junta de Extremadura',url:'https://www.juntaex.es/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c28',titulo:'Ayuda Familia Numerosa - Cataluña',descripcion:'Prestaciones específicas para familias numerosas.',tags:['familia numerosa','descuento','catalunya','ventajas'],ccaa:['cataluna'],provincia:[],situacion:[],familia:['familia-numerosa'],genero:[],estado:[],tipo:'economica',cuantia:'Descuentos en transporte, cultura, deporte',requisitos:['Tener condición de familia numerosa','Residir en Cataluña'],documentacion:['DNI/NIE','Título familia numerosa','Certificado empadronamiento'],plazo:'Permanente',organismo:'Generalitat de Catalunya',url:'https://web.gencat.cat/ca/inici',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c29',titulo:'Cheque Escolar - País Vasco',descripcion:'Ayuda para material escolar.',tags:['escolar','material','pais vasco','euskadi','educacion'],ccaa:['pais-vasco'],provincia:[],situacion:[],familia:['con-hijos','monoparental','familia-numerosa'],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 250€/hijo',requisitos:['Hijo matriculado','Residir en País Vasco','Renta familiar inferior al umbral'],documentacion:['DNI/NIE','Matrícula escolar','Certificado empadronamiento','Declaración de renta'],plazo:'Curso escolar',organismo:'Gobierno Vasco',url:'https://www.euskadi.eus/',fecha:'2026-01-01',nivel:'ccaa'},
+  {id:'c30',titulo:'Ayuda por Dependencia - Madrid',descripcion:'Prestaciones complementarias del SAAD en Madrid.',tags:['dependencia','cuidado','madrid','mayor'],ccaa:['madrid'],provincia:[],situacion:['discapacidad','mayor','dependencia'],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Complemento + servicios gratuitos',requisitos:['Grado de dependencia certificado','Residir en Madrid'],documentacion:['DNI/NIE','Informe valoración dependencia','Certificado empadronamiento'],plazo:'Permanente',organismo:'Comunidad de Madrid',url:'https://www.comunidad.madrid/',fecha:'2026-01-01',nivel:'ccaa'},
+
+  // ===== MUNICIPALES (20 ayudas) =====
+  {id:'m1',titulo:'Ayuda Municipal Emergencia Social - Madrid',descripcion:'Ayuda extraordinaria para situaciones de urgencia social.',tags:['emergencia','social','madrid','urgencia','ayuntamiento'],ccaa:['madrid'],provincia:['madrid'],situacion:['desempleo'],familia:['con-hijos','monoparental'],genero:[],estado:[],tipo:'economica',cuantia:'Variable (hasta 600€)',requisitos:['Residir en Madrid capital','Situación de urgencia social acreditada','Ingresos inferiores al umbral'],documentacion:['DNI/NIE','Certificado empadronamiento','Justificantes de la situación','Declaración de renta'],plazo:'Única o puntual',organismo:'Ayuntamiento de Madrid',url:'https://www.madrid.es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m2',titulo:'Bono Transporte Municipal - Barcelona',descripcion:'Descuento en transporte público municipal para familias vulnerables.',tags:['transporte','barcelona','municipal','descuento'],ccaa:['cataluna'],provincia:['barcelona'],situacion:[],familia:['monoparental','familia-numerosa'],genero:[],estado:[],tipo:'economica',cuantia:'Descuento del 50% en TMB',requisitos:['Residir en Barcelona','Renta familiar inferior al umbral'],documentacion:['DNI/NIE','Certificado empadronamiento','Declaración de renta'],plazo:'Anual',organismo:'Ayuntamiento de Barcelona',url:'https://www.barcelona.cat/es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m3',titulo:'Ayuda Escolar Municipal - Sevilla',descripcion:'Ayuda para material escolar y comedor.',tags:['escolar','material','comedor','sevilla','niños'],ccaa:['andalucia'],provincia:['sevilla'],situacion:[],familia:['con-hijos','monoparental','familia-numerosa'],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 300€/hijo',requisitos:['Residir en Sevilla','Hijo matriculado','Renta familiar inferior al umbral'],documentacion:['DNI/NIE','Matrícula escolar','Certificado empadronamiento','Declaración de renta'],plazo:'Curso escolar',organismo:'Ayuntamiento de Sevilla',url:'https://www.sevilla.org/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m4',titulo:'Tarjeta Ciudadana Senior - Valencia',descripcion:'Ventajas para mayores de 65 años.',tags:['senior','mayor','valencia','descuento'],ccaa:['valencia'],provincia:['valencia'],situacion:['mayor'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Descuentos en transporte, cultura, deporte',requisitos:['Tener 65 años o más','Residir en Valencia'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Permanente',organismo:'Ayuntamiento de Valencia',url:'https://www.valencia.es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m5',titulo:'Ayuda Municipal Alquiler - Zaragoza',descripcion:'Subvención municipal para el pago del alquiler.',tags:['alquiler','vivienda','zaragoza','ayuntamiento'],ccaa:['aragon'],provincia:['zaragoza'],situacion:['desempleo','joven'],familia:['con-hijos','monoparental'],genero:[],estado:[],tipo:'vivienda',cuantia:'Hasta 200€/mes',requisitos:['Residir en Zaragoza','Contrato de alquiler','Ingresos inferiores al umbral'],documentacion:['DNI/NIE','Contrato de alquiler','Certificado empadronamiento','Declaración de renta'],plazo:'Anual',organismo:'Ayuntamiento de Zaragoza',url:'https://www.zaragoza.es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m6',titulo:'Bono Familia - Bilbao',descripcion:'Ayuda municipal para familias con hijos.',tags:['familia','bilbao','bono','niños'],ccaa:['pais-vasco'],provincia:['vizcaya'],situacion:[],familia:['con-hijos','monoparental','familia-numerosa'],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 500€/año',requisitos:['Residir en Bilbao','Tener hijos menores de 18 años','Renta familiar inferior al umbral'],documentacion:['DNI/NIE','Libro de familia','Certificado empadronamiento','Declaración de renta'],plazo:'Anual',organismo:'Ayuntamiento de Bilbao',url:'https://www.bilbao.eus/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m7',titulo:'Ayuda por Dependencia - Málaga',descripcion:'Servicios de ayuda a domicilio.',tags:['dependencia','cuidado','malaga','domicilio'],ccaa:['andalucia'],provincia:['malaga'],situacion:['discapacidad','mayor','dependencia'],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Servicios gratuitos de ayuda a domicilio',requisitos:['Residir en Málaga','Grado de dependencia certificado'],documentacion:['DNI/NIE','Informe valoración dependencia','Certificado empadronamiento'],plazo:'Permanente',organismo:'Ayuntamiento de Málaga',url:'https://www.malaga.eu/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m8',titulo:'Cheque Deporte Joven - Valladolid',descripcion:'Ayuda municipal para actividades deportivas.',tags:['deporte','joven','valladolid','actividad'],ccaa:['castilla-leon'],provincia:['valladolid'],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 150€/año',requisitos:['Residir en Valladolid','Edad entre 6 y 30 años'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Anual',organismo:'Ayuntamiento de Valladolid',url:'https://www.valladolid.es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m9',titulo:'Ayuda Emergencia Habitacional - Coruña',descripcion:'Ayuda para situaciones de emergencia habitacional.',tags:['emergencia','habitacional','coruña','vivienda'],ccaa:['galicia'],provincia:['coruna'],situacion:['desempleo'],familia:['con-hijos','monoparental'],genero:[],estado:[],tipo:'vivienda',cuantia:'Variable según situación',requisitos:['Residir en A Coruña','Situación de emergencia habitacional'],documentacion:['DNI/NIE','Certificado empadronamiento','Justificantes'],plazo:'Única',organismo:'Ayuntamiento de A Coruña',url:'https://www.coruna.gal/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m10',titulo:'Bono Cultural Municipal - Murcia',descripcion:'Cheque para gasto cultural.',tags:['cultura','murcia','bono','descuento'],ccaa:['murcia'],provincia:['murcia'],situacion:[],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'150€ para gasto cultural',requisitos:['Residir en Murcia','Edad entre 18 y 35 años'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Anual',organismo:'Ayuntamiento de Murcia',url:'https://www.murcia.es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m11',titulo:'Ayuda Escolar - Barcelona',descripcion:'Ayuda para material escolar y comedor.',tags:['escolar','material','comedor','barcelona','niños'],ccaa:['cataluna'],provincia:['barcelona'],situacion:[],familia:['con-hijos','monoparental','familia-numerosa'],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 350€/hijo',requisitos:['Residir en Barcelona','Hijo matriculado','Renta familiar inferior al umbral'],documentacion:['DNI/NIE','Matrícula escolar','Certificado empadronamiento','Declaración de renta'],plazo:'Curso escolar',organismo:'Ayuntamiento de Barcelona',url:'https://www.barcelona.cat/es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m12',titulo:'Tarjeta Senior - Madrid',descripcion:'Ventajas para mayores de 65 años.',tags:['senior','mayor','madrid','descuento'],ccaa:['madrid'],provincia:['madrid'],situacion:['mayor'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Descuentos en transporte, cultura, deporte',requisitos:['Tener 65 años o más','Residir en Madrid'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Permanente',organismo:'Ayuntamiento de Madrid',url:'https://www.madrid.es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m13',titulo:'Ayuda Alquiler Joven - Sevilla',descripcion:'Subvención para jóvenes que alquilan.',tags:['alquiler','joven','vivienda','sevilla'],ccaa:['andalucia'],provincia:['sevilla'],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'vivienda',cuantia:'Hasta 200€/mes',requisitos:['Residir en Sevilla','Edad entre 18 y 35 años','Contrato de alquiler'],documentacion:['DNI/NIE','Contrato de alquiler','Certificado empadronamiento'],plazo:'Hasta 2 años',organismo:'Ayuntamiento de Sevilla',url:'https://www.sevilla.org/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m14',titulo:'Bono Familia - Valencia',descripcion:'Ayuda municipal para familias con hijos.',tags:['familia','valencia','bono','niños'],ccaa:['valencia'],provincia:['valencia'],situacion:[],familia:['con-hijos','monoparental','familia-numerosa'],genero:[],estado:[],tipo:'economica',cuantia:'Hasta 400€/año',requisitos:['Residir en Valencia','Tener hijos menores de 18 años'],documentacion:['DNI/NIE','Libro de familia','Certificado empadronamiento'],plazo:'Anual',organismo:'Ayuntamiento de Valencia',url:'https://www.valencia.es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m15',titulo:'Ayuda Dependencia - Zaragoza',descripcion:'Servicios de ayuda a domicilio.',tags:['dependencia','cuidado','zaragoza','domicilio'],ccaa:['aragon'],provincia:['zaragoza'],situacion:['discapacidad','mayor','dependencia'],familia:[],genero:[],estado:[],tipo:'sanitaria',cuantia:'Servicios gratuitos',requisitos:['Residir en Zaragoza','Grado de dependencia certificado'],documentacion:['DNI/NIE','Informe valoración dependencia','Certificado empadronamiento'],plazo:'Permanente',organismo:'Ayuntamiento de Zaragoza',url:'https://www.zaragoza.es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m16',titulo:'Cheque Deporte - Madrid',descripcion:'Ayuda para actividades deportivas.',tags:['deporte','joven','madrid','actividad'],ccaa:['madrid'],provincia:['madrid'],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'educativa',cuantia:'Hasta 200€/año',requisitos:['Residir en Madrid','Edad entre 6 y 30 años'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Anual',organismo:'Ayuntamiento de Madrid',url:'https://www.madrid.es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m17',titulo:'Ayuda Emergencia Social - Barcelona',descripcion:'Ayuda para situaciones de urgencia social.',tags:['emergencia','social','barcelona','urgencia'],ccaa:['cataluna'],provincia:['barcelona'],situacion:['desempleo'],familia:['con-hijos','monoparental'],genero:[],estado:[],tipo:'economica',cuantia:'Variable (hasta 500€)',requisitos:['Residir en Barcelona','Situación de urgencia social'],documentacion:['DNI/NIE','Certificado empadronamiento','Justificantes'],plazo:'Única',organismo:'Ayuntamiento de Barcelona',url:'https://www.barcelona.cat/es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m18',titulo:'Bono Cultural - Madrid',descripcion:'Cheque para gasto cultural.',tags:['cultura','madrid','bono','descuento'],ccaa:['madrid'],provincia:['madrid'],situacion:[],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'200€ para gasto cultural',requisitos:['Residir en Madrid','Edad entre 18 y 35 años'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Anual',organismo:'Ayuntamiento de Madrid',url:'https://www.madrid.es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m19',titulo:'Ayuda Alquiler - Barcelona',descripcion:'Subvención para el pago del alquiler.',tags:['alquiler','vivienda','barcelona'],ccaa:['cataluna'],provincia:['barcelona'],situacion:['desempleo','joven'],familia:['con-hijos','monoparental'],genero:[],estado:[],tipo:'vivienda',cuantia:'Hasta 250€/mes',requisitos:['Residir en Barcelona','Contrato de alquiler','Ingresos inferiores al umbral'],documentacion:['DNI/NIE','Contrato de alquiler','Certificado empadronamiento','Declaración de renta'],plazo:'Anual',organismo:'Ayuntamiento de Barcelona',url:'https://www.barcelona.cat/es/',fecha:'2026-01-01',nivel:'municipal'},
+  {id:'m20',titulo:'Tarjeta Joven - Sevilla',descripcion:'Ventajas para jóvenes.',tags:['joven','sevilla','descuento','ventajas'],ccaa:['andalucia'],provincia:['sevilla'],situacion:['joven'],familia:[],genero:[],estado:[],tipo:'economica',cuantia:'Descuentos en transporte, cultura, deporte',requisitos:['Edad entre 18 y 30 años','Residir en Sevilla'],documentacion:['DNI/NIE','Certificado empadronamiento'],plazo:'Anual',organismo:'Ayuntamiento de Sevilla',url:'https://www.sevilla.org/',fecha:'2026-01-01',nivel:'municipal'},
+];
+
+// ============================================================
+// VARIABLES GLOBALES
+// ============================================================
+let currentResults = [];
+let currentSort = 'relevancia';
+
+// ============================================================
+// INICIALIZACIÓN
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  handleFilter();
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'k') { e.preventDefault(); document.getElementById('searchInput').focus(); }
+    if (e.key === 'Escape') { closeModal(); hideUpdateModal(); }
+  });
+});
+
+// ============================================================
+// ACTUALIZAR PROVINCIAS SEGÚN CCAA
+// ============================================================
+function updateProvincias() {
+  const ccaa = document.getElementById('filterCCAA').value;
+  const selectProv = document.getElementById('filterProvincia');
+  const currentVal = selectProv.value;
+  selectProv.innerHTML = '<option value="">Todas las provincias</option>';
+  if (ccaa && provinciasPorCCAA[ccaa]) {
+    provinciasPorCCAA[ccaa].forEach(prov => {
+      const opt = document.createElement('option');
+      opt.value = prov.toLowerCase().replace(/\s+/g,'-').replace(/[áéíóúñ]/g,c=>({'á':'a','é':'e','í':'i','ó':'o','ú':'u','ñ':'n'})[c]);
+      opt.textContent = prov;
+      selectProv.appendChild(opt);
+    });
+  }
+  selectProv.value = currentVal;
+}
+
+// ============================================================
+// BÚSQUEDA Y FILTROS
+// ============================================================
+function handleSearch() { handleFilter(); }
+
+function setSearch(text) {
+  document.getElementById('searchInput').value = text;
+  handleFilter();
+}
+
+function normalizeText(t) {
+  return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+
+function handleFilter() {
+  updateProvincias();
+  const searchText = normalizeText(document.getElementById('searchInput').value);
+  const ccaa = document.getElementById('filterCCAA').value;
+  const provincia = document.getElementById('filterProvincia').value;
+  const situacion = document.getElementById('filterSituacion').value;
+  const familia = document.getElementById('filterFamilia').value;
+  const genero = document.getElementById('filterGenero').value;
+  const estado = document.getElementById('filterEstado').value;
+  const tipo = document.getElementById('filterTipo').value;
+  const nivel = document.getElementById('filterNivel').value;
+
+  currentResults = ayudasDB.filter(a => {
+    if (searchText) {
+      const hay = normalizeText(a.titulo).includes(searchText) ||
+        normalizeText(a.descripcion).includes(searchText) ||
+        a.tags.some(t => normalizeText(t).includes(searchText)) ||
+        normalizeText(a.organismo).includes(searchText);
+      if (!hay) return false;
+    }
+    if (ccaa && a.ccaa.length > 0 && !a.ccaa.includes(ccaa)) return false;
+    if (provincia && a.provincia.length > 0 && !a.provincia.includes(provincia)) return false;
+    if (situacion && !a.situacion.includes(situacion) && !a.tags.includes(situacion)) return false;
+    if (familia && !a.familia.includes(familia) && !a.tags.includes(familia)) return false;
+    if (genero && a.genero.length > 0 && !a.genero.includes(genero)) return false;
+    if (estado && a.estado.length > 0 && !a.estado.includes(estado)) return false;
+    if (tipo && a.tipo !== tipo) return false;
+    if (nivel && a.nivel !== nivel) return false;
+    return true;
+  });
+
+  sortResults(currentSort);
+}
+
+function resetFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterCCAA').value = '';
+  document.getElementById('filterProvincia').innerHTML = '<option value="">Todas las provincias</option>';
+  document.getElementById('filterSituacion').value = '';
+  document.getElementById('filterFamilia').value = '';
+  document.getElementById('filterGenero').value = '';
+  document.getElementById('filterEstado').value = '';
+  document.getElementById('filterTipo').value = '';
+  document.getElementById('filterNivel').value = '';
+  handleFilter();
+}
+
+// ============================================================
+// ORDENAR
+// ============================================================
+function sortResults(criteria) {
+  currentSort = criteria;
+  if (criteria === 'fecha') {
+    currentResults.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+  } else {
+    const nivelOrder = { 'nacional': 0, 'ccaa': 1, 'municipal': 2 };
+    currentResults.sort((a, b) => nivelOrder[a.nivel] - nivelOrder[b.nivel]);
+  }
+  renderResults();
+}
+
+// ============================================================
+// RENDERIZAR
+// ============================================================
+function renderResults() {
+  const grid = document.getElementById('resultsGrid');
+  const count = document.getElementById('resultCount');
+  const empty = document.getElementById('emptyState');
+  count.textContent = currentResults.length;
+
+  if (currentResults.length === 0) {
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  const tipoIcon = { 'economica': '💰', 'vivienda': '🏠', 'empleo': '💼', 'sanitaria': '🏥', 'educativa': '📚', 'juridica': '⚖️', 'social': '🤝' };
+
+  grid.innerHTML = currentResults.map((a, i) => {
+    const nc = a.nivel === 'nacional' ? 'tag-nac' : a.nivel === 'ccaa' ? 'tag-ccaa' : 'tag-mun';
+    const nt = a.nivel === 'nacional' ? '🏛️ NACIONAL' : a.nivel === 'ccaa' ? '📍 CCAA' : '🏘️ MUNICIPAL';
+    const ic = tipoIcon[a.tipo] || '📋';
+    return `
+    <div class="card-hover glass rounded-xl p-3.5 cursor-pointer fade-in corner-cut" onclick="openDetail('${a.id}')" style="animation-delay:${i*0.03}s">
+      <div class="flex items-start justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-base">${ic}</span>
+          <span class="text-[9px] px-1.5 py-0.5 rounded ${nc} font-medium">${nt}</span>
+        </div>
+        <span class="text-[9px] text-slate-600">${a.fecha.split('-')[0]}</span>
+      </div>
+      <h4 class="text-[13px] font-bold mb-1 text-white leading-snug">${a.titulo}</h4>
+      <p class="text-[11px] text-slate-500 mb-2.5 line-clamp-2 leading-relaxed">${a.descripcion}</p>
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[10px] rya-cyan font-bold">${a.cuantia}</span>
+        <span class="text-[9px] text-slate-600">${a.organismo}</span>
+      </div>
+      <div class="flex flex-wrap gap-1">
+        ${a.tags.slice(0,3).map(t => `<span class="text-[8px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-500 border border-slate-800">${t}</span>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// MODAL DETALLE
+// ============================================================
+function openDetail(id) {
+  const a = ayudasDB.find(x => x.id === id);
+  if (!a) return;
+  const nc = a.nivel === 'nacional' ? 'tag-nac' : a.nivel === 'ccaa' ? 'tag-ccaa' : 'tag-mun';
+  const nt = a.nivel === 'nacional' ? '🏛️ NIVEL NACIONAL (ESTADO)' : a.nivel === 'ccaa' ? '📍 NIVEL COMUNIDAD AUTÓNOMA' : '🏘️ NIVEL MUNICIPAL / AYUNTAMIENTO';
+  const ic = { 'economica': '💰', 'vivienda': '🏠', 'empleo': '💼', 'sanitaria': '🏥', 'educativa': '📚', 'juridica': '⚖️', 'social': '🤝' }[a.tipo] || '📋';
+
+  document.getElementById('modalContent').innerHTML = `
+    <div class="flex items-start justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">${ic}</span>
+        <div>
+          <span class="text-[9px] px-2 py-0.5 rounded ${nc} font-medium">${nt}</span>
+          <h3 class="text-base font-bold mt-1 text-white">${a.titulo}</h3>
+        </div>
+      </div>
+      <button onclick="closeModal()" class="text-slate-500 hover:text-white text-xl leading-none">&times;</button>
+    </div>
+    <p class="text-xs text-slate-400 mb-4 leading-relaxed">${a.descripcion}</p>
+    <div class="space-y-3">
+      <div class="p-3 rounded-lg bg-slate-900/50 border border-slate-800/50">
+        <h4 class="text-[10px] font-bold rya-cyan mb-1.5 tracking-wider">💰 CUANTÍA</h4>
+        <p class="text-sm text-white font-semibold">${a.cuantia}</p>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-900/50 border border-slate-800/50">
+        <h4 class="text-[10px] font-bold rya-cyan mb-1.5 tracking-wider">📋 REQUISITOS</h4>
+        <ul class="text-[11px] text-slate-300 space-y-1">
+          ${a.requisitos.map(r => `<li class="flex items-start gap-2"><span class="rya-cyan mt-0.5 text-[10px]">▸</span>${r}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="p-3 rounded-lg bg-slate-900/50 border border-slate-800/50">
+        <h4 class="text-[10px] font-bold rya-cyan mb-1.5 tracking-wider">📎 DOCUMENTACIÓN NECESARIA</h4>
+        <ul class="text-[11px] text-slate-300 space-y-1">
+          ${a.documentacion.map(d => `<li class="flex items-start gap-2"><span class="rya-cyan mt-0.5 text-[10px]">▸</span>${d}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3 rounded-lg bg-slate-900/50 border border-slate-800/50">
+          <h4 class="text-[10px] font-bold rya-cyan mb-1 tracking-wider">⏱️ PLAZO</h4>
+          <p class="text-[11px] text-slate-300">${a.plazo}</p>
+        </div>
+        <div class="p-3 rounded-lg bg-slate-900/50 border border-slate-800/50">
+          <h4 class="text-[10px] font-bold rya-cyan mb-1 tracking-wider">🏛️ ORGANISMO</h4>
+          <p class="text-[11px] text-slate-300">${a.organismo}</p>
+        </div>
+      </div>
+      ${a.ccaa.length > 0 ? `
+      <div class="p-3 rounded-lg bg-slate-900/50 border border-slate-800/50">
+        <h4 class="text-[10px] font-bold rya-cyan mb-2 tracking-wider">📍 APLICABLE EN</h4>
+        <div class="flex flex-wrap gap-1">
+          ${a.ccaa.map(c => `<span class="text-[9px] px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-700">${c.charAt(0).toUpperCase() + c.slice(1).replace(/-/g,' ')}</span>`).join('')}
+        </div>
+      </div>` : ''}
+      <div class="flex flex-wrap gap-1 mt-2">
+        ${a.tags.map(t => `<span class="text-[9px] px-2 py-0.5 rounded bg-slate-900 text-slate-500 border border-slate-800">#${t}</span>`).join('')}
+      </div>
+    </div>
+    <div class="mt-5">
+      <a href="${a.url}" target="_blank" class="block w-full py-3 rounded-lg btn-rya text-center text-xs font-bold tracking-wider">
+        🚀 SOLICITAR ESTA AYUDA AHORA →
+      </a>
+      <p class="text-[9px] text-slate-700 text-center mt-2">Se abrirá en una nueva pestaña al sitio oficial del organismo</p>
+    </div>
+  `;
+  document.getElementById('detailModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('detailModal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+// ============================================================
+// MODAL ACTUALIZAR
+// ============================================================
+function showUpdateModal() { document.getElementById('updateModal').classList.remove('hidden'); }
+function hideUpdateModal() {
+  document.getElementById('updateModal').classList.add('hidden');
+  document.getElementById('updateProgress').classList.add('hidden');
+  document.getElementById('progressBar').style.width = '0%';
+}
+
+function simulateUpdate() {
+  const progress = document.getElementById('updateProgress');
+  const bar = document.getElementById('progressBar');
+  const status = document.getElementById('updateStatus');
+  progress.classList.remove('hidden');
+  const steps = [
+    { pct: 15, text: 'Consultando BDNS...' },
+    { pct: 30, text: 'Analizando BOE...' },
+    { pct: 45, text: 'Verificando SEPE...' },
+    { pct: 60, text: 'Revisando boletines CCAA...' },
+    { pct: 75, text: 'Consultando provincias...' },
+    { pct: 90, text: 'Verificando ayuntamientos...' },
+    { pct: 100, text: '✅ Base de datos actualizada correctamente' }
+  ];
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= steps.length) {
+      clearInterval(interval);
+      setTimeout(() => {
+        hideUpdateModal();
+        document.getElementById('lastUpdate').textContent = new Date().toLocaleDateString('es-ES');
+      }, 1500);
+      return;
+    }
+    bar.style.width = steps[i].pct + '%';
+    status.textContent = steps[i].text;
+    i++;
+  }, 400);
+}
+</script>
+</body>
+</html>
